@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Χρονολογική Σειρά - Εξάπλωση Χριστιανισμού</title>
+<style>
+  body {
+    font-family: "Comic Sans MS", "Trebuchet MS", sans-serif;
+    background-color: #f0f8ff;
+    color: #333;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+    color: #004aad;
+  }
+  .instructions {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.1em;
+  }
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .event {
+    background-color: #dbe8ff;
+    border: 2px solid #004aad;
+    border-radius: 12px;
+    padding: 10px;
+    margin: 10px;
+    width: 80%;
+    cursor: grab;
+  }
+  .event.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+  }
+  .correct {
+    background-color: #c3f7c3 !important;
+  }
+  .wrong {
+    background-color: #ffd6d6 !important;
+  }
+  button {
+    background-color: #004aad;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-top: 15px;
+  }
+  button:hover {
+    background-color: #00347a;
+  }
+</style>
+</head>
+<body>
+
+<h1>Βάλε τα γεγονότα στη σωστή χρονολογική σειρά!</h1>
+<p class="instructions">Σύρε τα κουτάκια για να τα βάλεις με τη σειρά που έγιναν. Μετά πάτα "Έλεγχος".</p>
+
+<div class="container" id="eventsContainer">
+  <div class="event" draggable="true" data-year="313">Το Διάταγμα των Μεδιολάνων (313 μ.Χ.) — Ο Κωνσταντίνος επιτρέπει την ελευθερία της θρησκείας.</div>
+  <div class="event" draggable="true" data-year="325">Ο Κωνσταντίνος συγκαλεί την Α΄ Οικουμενική Σύνοδο στη Νίκαια (325 μ.Χ.).</div>
+  <div class="event" draggable="true" data-year="337">Ο Κωνσταντίνος βαπτίζεται Χριστιανός λίγο πριν το θάνατό του (337 μ.Χ.).</div>
+  <div class="event" draggable="true" data-year="361">Ο Ιουλιανός γίνεται αυτοκράτορας και προσπαθεί να επαναφέρει την παλιά θρησκεία (361 μ.Χ.).</div>
+  <div class="event" draggable="true" data-year="363">Ο Ιουλιανός σκοτώνεται πολεμώντας τους Πέρσες (363 μ.Χ.).</div>
+  <div class="event" draggable="true" data-year="392">Ο Θεοδόσιος κηρύσσει τον Χριστιανισμό επίσημη θρησκεία (392 μ.Χ.).</div>
+  <div class="event" draggable="true" data-year="400">Οι Τρεις Ιεράρχες συμβάλλουν στην ειρηνική εξάπλωση του Χριστιανισμού.</div>
+</div>
+
+<div style="text-align:center;">
+  <button onclick="checkOrder()">Έλεγχος</button>
+</div>
+
+<script>
+const container = document.getElementById("eventsContainer");
+let dragged;
+
+container.addEventListener("dragstart", e => {
+  if (e.target.classList.contains("event")) {
+    dragged = e.target;
+    e.target.classList.add("dragging");
+  }
+});
+
+container.addEventListener("dragend", e => {
+  if (e.target.classList.contains("event")) {
+    e.target.classList.remove("dragging");
+  }
+});
+
+container.addEventListener("dragover", e => {
+  e.preventDefault();
+  const afterElement = getDragAfterElement(container, e.clientY);
+  if (afterElement == null) {
+    container.appendChild(dragged);
+  } else {
+    container.insertBefore(dragged, afterElement);
+  }
+});
+
+function getDragAfterElement(container, y) {
+  const draggableElements = [...container.querySelectorAll(".event:not(.dragging)")];
+  return draggableElements.reduce((closest, child) => {
+    const box = child.getBoundingClientRect();
+    const offset = y - box.top - box.height / 2;
+    if (offset < 0 && offset > closest.offset) {
+      return { offset: offset, element: child };
+    } else {
+      return closest;
+    }
+  }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+
+function checkOrder() {
+  const events = [...document.querySelectorAll(".event")];
+  let correct = true;
+  let years = events.map(e => parseInt(e.dataset.year));
+
+  for (let i = 0; i < years.length; i++) {
+    events[i].classList.remove("correct", "wrong");
+  }
+
+  for (let i = 0; i < years.length - 1; i++) {
+    if (years[i] > years[i + 1]) {
+      correct = false;
+      break;
+    }
+  }
+
+  if (correct) {
+    events.forEach(e => e.classList.add("correct"));
+    alert("🎉 Μπράβο! Τα έβαλες όλα σωστά!");
+  } else {
+    events.forEach(e => e.classList.add("wrong"));
+    alert("❌ Δοκίμασε ξανά! Κάποια γεγονότα είναι εκτός σειράς.");
+  }
+}
+</script>
+
+</body>
+</html>
